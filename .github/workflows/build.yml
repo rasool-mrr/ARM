@@ -1,0 +1,81 @@
+name: Build executables
+
+on:
+  push:
+    tags: ["v*"]        # e.g. git tag v1.0.0 && git push --tags
+  workflow_dispatch:     # lets you run it manually from the Actions tab
+
+permissions:
+  contents: write        # needed to attach files to a GitHub Release
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: ARM-windows
+            build_args: --onefile --windowed --uac-admin
+            package: Move-Item dist/ARM.exe dist/ARM-windows.exe
+            shell: pwsh
+            output: dist/ARM-windows.exe
+          - os: ubuntu-latest
+            artifact: ARM-linux
+            build_args: --onefile
+            package: tar -czf dist/ARM-linux.tar.gz -C dist ARM
+            shell: bash
+            output: dist/ARM-linux.tar.gz
+          - os: macos-latest
+            artifact: ARM-macos
+            build_args: --windowed
+            package: ditto -c -k --keepParent dist/ARM.app dist/ARM-macos.zip
+            shell: bash
+            output: dist/ARM-macos.zip
+
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tkinter (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-tk
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build with PyInstaller
+        run: pyinstaller ${{ matrix.build_args }} --name ARM --collect-all customtkinter arm_ctk.py
+
+      - name: Package
+        run: ${{ matrix.package }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.output }}
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true
