@@ -7,7 +7,9 @@ Run:      python arm_ctk.py
 
 import csv
 import json
+import os
 import subprocess
+import sys
 import threading
 import time
 from datetime import datetime
@@ -16,7 +18,30 @@ from tkinter import filedialog
 
 import customtkinter as ctk
 
-CONFIG_FILE = Path(__file__).with_name("arm_data.json")
+
+
+def get_config_path() -> Path:
+    """Where arm_data.json lives.
+
+    - Running the .py file: next to the script.
+    - Running the PyInstaller .exe: next to the .exe. (__file__ would point to a
+      temporary folder that is deleted when the app closes, so nothing would persist.)
+    - If that folder is not writable (e.g. Program Files), fall back to
+      %APPDATA%\\ARM (or ~/.arm on other systems).
+    """
+    if getattr(sys, "frozen", False):
+        base = Path(sys.executable).resolve().parent
+    else:
+        base = Path(__file__).resolve().parent
+    if os.access(base, os.W_OK):
+        return base / "arm_data.json"
+    root = Path(os.environ.get("APPDATA", Path.home() / ".arm"))
+    folder = root / "ARM" if "APPDATA" in os.environ else root
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder / "arm_data.json"
+
+
+CONFIG_FILE = get_config_path()
 DEFAULT_ROWS = 3  # rows shown on first launch (when nothing is saved yet)
 CLI_NAME = "windscribe-cli.exe"
 DEFAULT_CLI_FOLDER = r"C:\Program Files\Windscribe"
