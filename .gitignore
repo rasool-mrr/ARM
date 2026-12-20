@@ -1,0 +1,6 @@
+# local account data (plain-text credentials!)
+arm_data.json
+
+__pycache__/
+*.pyc
+.venv/
