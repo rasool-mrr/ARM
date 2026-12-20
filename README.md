@@ -1,8 +1,24 @@
 # ARM
 
+🌐 **English** | [فارسی](README.fa.md)
+
 **ARM** stands for **Account Record Manager**.
 
 A small desktop GUI (Python + [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter)) for Windows that wraps the `windscribe-cli` command line tool. It keeps a list of account credentials, logs them in with one click, and can reset the local state the Windscribe client stores in the current user's registry.
+
+## Download
+
+Grab the latest build from the [Releases page](../../releases/latest), or use the direct links:
+
+| Platform | Download |
+|---|---|
+| Windows 10/11 | [ARM-windows.exe](../../releases/latest/download/ARM-windows.exe) |
+| Linux | [ARM-linux.tar.gz](../../releases/latest/download/ARM-linux.tar.gz) |
+| macOS | [ARM-macos.zip](../../releases/latest/download/ARM-macos.zip) |
+
+> **Windows is the supported platform.** ARM relies on Windows tools (`reg`, `tasklist`, `taskkill`, `sc`) and on `windscribe-cli.exe`, so on Linux and macOS the window opens but Clean and Open will not work.
+>
+> **The builds are not code-signed.** Windows SmartScreen may show a warning: click **More info → Run anyway**. On macOS, right-click the app and choose **Open**. Some antivirus tools flag PyInstaller executables as suspicious (false positives are common); if you prefer, run from source as described below. The Windows build asks for administrator rights on start, which Clean needs to stop Windscribe's service.
 
 ## Features
 
@@ -29,7 +45,9 @@ reg delete "HKCU\Software\Windscribe\Windscribe2" /f
 
 These are keys under `HKEY_CURRENT_USER`, i.e. only the current user's settings are touched. Windscribe will behave like a fresh install the next time it starts (settings and login state for that user are gone).
 
-## Requirements
+## Run from source
+
+### Requirements
 
 - Windows 10/11
 - Python 3.9+
@@ -39,7 +57,7 @@ These are keys under `HKEY_CURRENT_USER`, i.e. only the current user's settings 
 pip install -r requirements.txt
 ```
 
-## Usage
+### Usage
 
 ```bash
 python arm_ctk.py
